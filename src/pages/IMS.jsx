@@ -212,6 +212,7 @@ export default function IMS() {
       section: r.raw_materials?.section || "",
       specs: "-",
       unit: r.raw_materials?.unit || "-",
+      opening: Number(r.opening_qty) || 0,
       qty: Number(r.qty_available) || 0,
       min: Number(r.min_stock) || 0,
       max: Number(r.max_stock) || 0,
@@ -229,6 +230,7 @@ export default function IMS() {
       section: "",
       specs: `${r.brand || "-"}, ${r.size}, ${r.thickness}`,
       unit: "pcs",
+      opening: null,
       qty: Number(r.qty_available) || 0,
       min: Number(r.min_stock) || 0,
       max: Number(r.max_stock) || 0,
@@ -296,6 +298,7 @@ export default function IMS() {
 
         const { error: stockErr } = await supabase.from("rm_stock").insert({
           material_id: matRow.id,
+          opening_qty: parseFloat(form.qty) || 0,
           qty_available: parseFloat(form.qty) || 0,
           min_stock: parseFloat(form.min) || 0,
           max_stock: parseFloat(form.max) || 0,
@@ -703,7 +706,7 @@ export default function IMS() {
             <thead>
               <tr>
                 <th>Type</th><th>Code</th><th>Name</th><th>Category / Specs</th><th>Section</th><th>UOM</th>
-                <th>Closing Stock</th><th>Activity</th><th>Consumption</th><th>Min</th><th>Max</th><th>Status</th>
+                <th>Opening Stock</th><th>Closing Stock</th><th>Activity</th><th>Consumption</th><th>Min</th><th>Max</th><th>Status</th>
                 <th>Location</th><th>Remarks</th><th></th>
               </tr>
             </thead>
@@ -742,6 +745,7 @@ export default function IMS() {
                       )}
                     </td>
                     <td>{row.unit}</td>
+                    <td>{row.opening === null ? <span style={{ color: "#c3c5d1" }}>—</span> : <span style={{ fontWeight: 600, color: "#5b5f72" }}>{row.opening}</span>}</td>
                     <td>
                       {isEditing ? (
                         <input type="number" className="ims-edit-input" value={editForm.qty} onChange={(e) => setEditForm((f) => ({ ...f, qty: e.target.value }))} autoFocus />
